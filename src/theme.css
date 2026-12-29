@@ -1044,11 +1044,14 @@ dialog::backdrop {
   .slow b {
     font-size: 11px;
   }
+  .stage:has(.explode) .formula {
+    display: none;
+  }
   .explode {
-    top: 85px;
+    top: 63px;
     font-size: 10px;
     gap: 5px;
-    padding: 4px 6px;
+    padding: 1px 6px;
     max-width: calc(100% - 65px);
   }
   .explode input[type='range'] {

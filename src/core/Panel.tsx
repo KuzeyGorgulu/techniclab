@@ -140,6 +140,8 @@ export function Panel({
     }
     const resize = new ResizeObserver(center)
     resize.observe(list)
+    // Font loading can change button widths without changing the width of the scroll area.
+    for (const item of list.children) resize.observe(item)
     center()
     return () => resize.disconnect()
   }, [d])

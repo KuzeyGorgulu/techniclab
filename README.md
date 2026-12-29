@@ -32,6 +32,8 @@ npm.cmd run dev -- --port 5173
 
 ## Derleme ve doğrulama
 
+[Doğrulama kaydı](docs/verification.md) her mekanizmanın sayısal testini, örnek ekran görüntülerini ve model sınırlarını birlikte gösterir.
+
 ```powershell
 npm.cmd run build
 npm.cmd run preview

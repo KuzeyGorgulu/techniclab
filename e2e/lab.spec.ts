@@ -167,7 +167,7 @@ test('direct manipulation, saved experiments and engineering readouts', async ({
   await expect(page.locator('.explode input')).toHaveValue('65')
   await expect(stats).toContainText('0,0')
   await choose(page, 'suspension')
-  await page.getByRole('button', { name: 'Statik yük', exact: true }).click()
+  await page.locator('.presets').getByRole('button', { name: 'Statik yük', exact: true }).click()
   await expect(stats).toContainText('40,0')
   await range(page.getByLabel('Eşdeğer yay sertliği'), 40)
   await expect(stats).toContainText('20,0')
@@ -224,7 +224,7 @@ test('visual matrix', async ({ page }) => {
       await frames(page)
       const metrics = await checkLayout(page)
       const labels = await page.evaluate(() => {
-        const boxes = Array.from(document.querySelectorAll('.callout button')).map((b) => ({
+        const boxes = Array.from(document.querySelectorAll('.callout button, .explode')).map((b) => ({
           name: b.textContent,
           r: b.getBoundingClientRect(),
         }))

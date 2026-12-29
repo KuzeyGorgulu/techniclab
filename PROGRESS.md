@@ -22,3 +22,10 @@
 - Tarayıcıdaki ilk ekran görüntüsü taramasında çakışan aktarma etiketleri ayrıldı. Mekanizma değişiminde deney ayarları ve faz geri yükleniyor. Sahne durakladığında gereksiz kareler çizilmiyor.
 - İlk üretim paketinde 98 ekran görüntüsü alındı. İlk bellek testi son çizim anının sayacını okuduğu için tutarsız sonuç verdi. Üretim paketinde boşta temizlik sonrası canlı sayaçlarla tekrarlanan bağımsız test, ısınmadan sonraki her turda 349 geometri ve 3 doku buldu.
 - Vitest 23/23 geçti. Son mobil kaydırma ve ayar saklama denetimleriyle birlikte tüm Playwright koşusu sürüyor.
+
+## 5 · Teslim doğrulaması
+- Yedi mekanizma, iki görünüm, yapım ve öğrenme içerikleri, etkileşimler, README ve mimari belgesi hazır. Test ve görsel yolları docs/verification.md içinde.
+- Vite üretim derlemesi ve TypeScript geçti. Vitest 23/23, Chromium üretim paketi Playwright 7/7 geçti. Son mobil konum düzenlemesinden sonra telefon ve görüntü denetimleri ayrıca 2/2 geçti. İzlenen senaryolarda konsol veya sayfa hatası kaydedilmedi.
+- 98 PNG dosyasının boyutu ve bütünlüğü kontrol edildi. Her mekanizma ve modda 0°, 90°, 180°, 270° sırasındaki komşu fazların merkez görüntüleri farklı. Masaüstü ve telefon görünümleri incelendi. Son etiket/taşma taramasında uyarı yok. Isınma ve 5 turun tamamında 349 geometri, 3 doku.
+- Tarayıcıda görülen saydam muhafazanın arkasındaki parçaları seçme, geç yüklenen yazı tipi ve telefon patlatma kontrolü düzeltildi. Yerel Git sahipliği ilk sanal çalışma hesabından proje sahibine düzeltildi. Global Git ayarı değiştirilmedi.
+- Vite büyük paket uyarısı var. Fiziksel setle devir, diş boşluğu, üretim toleransı ve donanım FPS doğrulaması yapılmadı. Sonraki adım fiziksel sette 28 → 20 → 12 zincirini işaretli bir turla ölçmek. Uzak depoya aktarım ve dağıtım yapılmadı.

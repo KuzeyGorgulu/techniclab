@@ -24,7 +24,7 @@ export const engine: MechanismDefinition = {
   floor: -1.74,
   caption: (_, m) =>
     m === 'real'
-      ? 'Gerçek araç verisi · r = 43,35 mm (2022) · V açısı temsili'
+      ? 'r = 43,35 mm (2022) · V açısı temsili'
       : 'Tekerlekler → Krank → Pistonlar  ·  Yanma yok',
   defaults: { rpm: 1200, isolate: 0, hide: 0, opacity: 14, pistons: 0, crank: 0 },
   controls: [

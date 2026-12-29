@@ -1,8 +1,7 @@
-import { createContext, useContext, useMemo, type ReactNode } from 'react'
+import { createContext, useContext, useMemo, useRef, useLayoutEffect, type ReactNode } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { useRef, useLayoutEffect } from 'react'
-import type { Group } from 'three'
-import { BoxGeometry, Matrix4, Path, Shape, Vector3, Quaternion, DoubleSide } from 'three'
+import type { Group, Object3D } from 'three'
+import { BoxGeometry, Matrix4, Mesh, Path, Shape, Vector3, Quaternion, DoubleSide } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import type { Vec, Mode } from './types'
@@ -28,6 +27,9 @@ export const Viewer = createContext({
   mode: 'technic' as Mode,
 })
 const Highlight = createContext(false)
+function isClearCover(object: Object3D) {
+  return object instanceof Mesh && !Array.isArray(object.material) && object.material.opacity < 0.35
+}
 export function Part({
   id,
   children,
@@ -42,6 +44,8 @@ export function Part({
     <group
       name={id}
       onClick={(e) => {
+        // Leave the visible piston or gear selectable through a transparent shell.
+        if (isClearCover(e.object) && e.intersections.some((hit) => !isClearCover(hit.object))) return
         if (e.delta < 5) {
           e.stopPropagation()
           select(id)
