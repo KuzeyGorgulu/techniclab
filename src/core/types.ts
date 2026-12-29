@@ -32,6 +32,9 @@ export interface MechanismDefinition {
   readings: (v: Values, m: Mode, t: Motion, selected: string) => Reading[]
   Diagram?: ComponentType<{values: Values; mode: Mode}>
   phaseName?: string
+  initialPreset?: string
+  caption?: (v:Values, m:Mode) => string
+  modeChange?: (v:Values, m:Mode) => Values
   adjust?: (next: Values, key: string, mode: Mode) => Values
 }
 export interface VehicleProfile {

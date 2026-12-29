@@ -38,44 +38,45 @@ function Instruments({d,v,mode,motion,selected,speed,manual,playing,play,reset,s
         <button title="Sıfırla" aria-label="Sıfırla" onClick={reset}><RotateCcw/></button>
         <button title="15° ilerle" aria-label="15° ilerle" onClick={()=>manual((deg+15)%360)}><StepForward/></button>
       </div>
-      <div className="phase"><Range value={deg} min={0} max={360} set={manual} label={d.phaseName??'Faz'}/><output>{deg}°</output></div>
+      <div className="phase" title={d.phaseName??"Faz"}><Range value={deg} min={0} max={360} set={manual} label={d.phaseName??'Faz'}/><output>{deg}°</output></div>
       <div className="seg speeds">{[.25,.5,1,2].map(n=><button key={n} onClick={()=>setSpeed(n)} aria-pressed={n===speed}>{n.toLocaleString('tr-TR')}×</button>)}</div>
       <div className="slow" title="Fiziksel devir bu katsayıya bölünür ve oynatma hızıyla çarpılır.">Yavaşlatma <b>1/{d.slowdown}</b></div>
     </footer>
   </>
 }
+function defaultsFor(d:MechanismDefinition, mode:Mode){
+  const values={...d.defaults}
+  return limit(d,mode==='real'&&d.modeChange?d.modeChange(values,mode):values)
+}
 function App(){
   const [d,switchD]=useState(initial), [mode,setMode]=useState(initialMode)
-  const [values,update]=useState<Values>(()=>limit(d,d.defaults))
-  const [current,setCurrent]=useState(initial.id==='differential'?'Hafif viraj':'')
+  const [values,update]=useState<Values>(()=>defaultsFor(d,initialMode))
+  const [current,setCurrent]=useState(initial.initialPreset??'')
   const [explode,setExplode]=useState(clamp(Number(query.get('explode')),0,1))
   const [tab,setTab]=useState(0), [selected,choose]=useState('')
   const [grid,setGrid]=useState(true), [labels,setLabels]=useState(true), [home,setHome]=useState(0)
   const [playing,pause]=useState(false), [speed,setSpeed]=useState(1),[full,fullscreen]=useState(false)
   const motion=useRef(seek(d,values,mode,initialPhase))
   const dialog=useRef<HTMLDialogElement>(null)
-  const [manualRevision,revise]=useState(0)
+  const [,revise]=useState(0)
   function select(id:string){choose(id); if(id){setTab(1);document.querySelector('.content')?.scrollTo(0,0)}}
   function set(c:Control,n:number){
     const next=limit(d,{...values,[c.key]:n})
     const adjusted=d.adjust?limit(d,d.adjust(next,c.key,mode)):next
     update(adjusted);setCurrent('')
-    if(c.manual) pause(false)
+    if(c.manual){pause(false);motion.current=seek(d,adjusted,mode,0)}
   }
   function preset(p:Preset){
-    let next=limit(d,{...values,...p.values})
-    if(d.id==='differential'){
-      if(mode==='real'&&p.name==='Tek teker sabit') next={...next,rpm:110.01}
-      next=d.adjust!(next,'split',mode)
-    }
+    const next=limit(d,{...values,...p.values})
     motion.current=seek(d,next,mode,(p.phase??0)*radians)
     update(next);setCurrent(p.name);pause(p.play??true)
   }
   function reset(next=d){
-    update({...next.defaults})
+    const defaults=defaultsFor(next,mode)
+    update(defaults)
     pause(false); choose('');setTab(0);setExplode(0);setHome(n=>n+1)
-    motion.current=seek(next,next.defaults,mode,0)
-    setCurrent(next.id==='differential'?'Hafif viraj':'')
+    motion.current=seek(next,defaults,mode,0)
+    setCurrent(next.initialPreset??'')
     if(next===d)setSpeed(1)
   }
   function switchTo(next:MechanismDefinition){
@@ -84,12 +85,13 @@ function App(){
   }
   function changeMode(m:Mode){
     if(m===mode)return
+    if(d.modeChange)update(limit(d,d.modeChange({...values},m)))
     setMode(m);choose('');setCurrent('')
   }
   function manual(deg:number){
     pause(false)
     motion.current=seek(d,values,mode,deg*radians)
-    revise(manualRevision+1)
+    revise(n=>n+1)
   }
   useEffect(()=>{
     const key=(e:KeyboardEvent)=>{
@@ -118,7 +120,7 @@ function App(){
           <Viewport {...{d,mode,values,selected,explode,motion,playing,speed,grid,labels,select,home}}/>
           <div className="heading"><div className="title"><h1>{d.name}</h1><span className={mode==='technic'?'verified':'real'}><BadgeCheck size={14}/>{mode==='technic'?'Sette doğrulandı':'Gerçek araç verisi'}</span></div>
             <p>{mode==='technic'?d.subtitle:'Temsili gerçek mühendislik modeli · Ford GT'}</p>
-            {d.id==='differential'&&<div className="formula">{mode==='technic'?'Tekerlekler → Pinyon  ·  28 / 20':'Pinyon → Tekerlekler  ·  3,667 (2017)'}{mode==='real'?' · Açık ilke + LSD':''}</div>}
+            {d.caption&&<div className="formula">{d.caption(values,mode)}</div>}
           </div>
           <div className="tools">
             <button title="Kamerayı sıfırla" aria-label="Kamerayı sıfırla" onClick={()=>setHome(n=>n+1)}><Focus/></button>

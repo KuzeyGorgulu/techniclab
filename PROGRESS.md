@@ -11,3 +11,8 @@
 - VehicleProfile, MechanismDefinition, kontrollü oynatma, seçim, etiketler, delikli kiriş, pim, aks, yay, teker, dişli ve dört sekme hazır.
 - İki diferansiyel testi geçti. Chromium 1440×900 Technic ve temsili gerçek görünümü ile 390×844 Technic kontrol edildi. Patlatma taşması ve dar ekranda etiketler düzeltildi. İlk çalışmada Vite paketleme sorunu için Drei alt modülleri seçildi.
 - Sırada altı modül, daha ayrıntılı diş kontrolü, uygulama testleri ve tüm görünümlerin karşılaştırması var.
+
+## 3 · Yedi mekanizmanın entegrasyonu
+- Altı mekanizma üç paralel iş paketinde üretildi. Kesintiden sonra diskteki yedi mekanizma ve testleri kontrol edildi. Süspansiyon ve şasi profil listesine bağlandı.
+- İlk Vitest turunda 8 dosya, 22 test geçti. Daha önce izlenen üçlü geçişte tur başına 122 ek geometriye neden olan özel ağların temizliği düzeltildi. Aynı tekrarda sayaç 349 geometri ve 3 dokuya döndü.
+- Görevler: tüm sahnelerin tarayıcı testlerini, telefon ve masaüstü faz incelemesini, yedi mekanizmalı bellek tekrarını ve belgeleri tamamla. Şasi birleştirmesi ve aerodinamik model öğretici düzeydedir.

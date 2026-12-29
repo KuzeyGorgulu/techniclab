@@ -1,5 +1,5 @@
 import type { Mode, Values } from '../../core/types'
-export const ratio = (m:Mode) => m==='technic'?28/20:3.667
+export const ratio = (m:Mode) => m==='technic'?28/20:44/12
 export function differential(carrier:number,delta:number,driveRatio=28/20){
   return {left:carrier-delta,right:carrier+delta,carrier,pinion:carrier*driveRatio,difference:delta*2}
 }
@@ -9,7 +9,7 @@ export function speeds(v:Values,m:Mode){
 }
 export function adjust(v:Values,key:string,m:Mode){
   const c = speeds(v,m).carrier
-  if(key==='radius'||key==='turn'){
+  if(key==='radius'||key==='turn'||key==='mode'){
     v.split = Math.round((v.turn-1)*Math.abs(c)*1.66/v.radius)
   } else if(key==='split'||key==='rpm'){
     v.turn=1+Math.sign(v.split)

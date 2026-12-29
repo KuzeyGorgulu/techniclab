@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useLayoutEffect } from 'react'
 import { BufferGeometry, Float32BufferAttribute } from 'three'
 import { Mat } from '../../core/parts'
 
@@ -29,5 +29,6 @@ function buildBevel(n:number,r:number,z:number,inside:number){
 }
 export function Bevel({teeth=12,r=.535,z=.535,color,inside=.58}:{teeth?:number;r?:number;z?:number;color:string;inside?:number}){
   const geometry=useMemo(()=>buildBevel(teeth,r,z,inside),[teeth,r,z,inside])
+  useLayoutEffect(()=>()=>geometry.dispose(),[geometry])
   return <mesh geometry={geometry} castShadow receiveShadow><Mat color={color}/></mesh>
 }

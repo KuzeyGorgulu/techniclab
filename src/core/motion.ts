@@ -1,7 +1,7 @@
 import type { MechanismDefinition, Mode, Motion, Values } from './types'
 export const radians = Math.PI / 180
 export const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, Number.isFinite(n) ? n : min))
-export function limit(d: MechanismDefinition, input: Values): Values {
+export function limit(d: Pick<MechanismDefinition,'defaults'|'controls'>, input: Values): Values {
   const out = { ...d.defaults }
   for (const c of d.controls) {
     const n = input[c.key]
@@ -11,7 +11,7 @@ export function limit(d: MechanismDefinition, input: Values): Values {
   }
   return out
 }
-export function seek(d: MechanismDefinition, v: Values, m: Mode, phase: number): Motion {
+export function seek(d: Pick<MechanismDefinition,'rpm'|'auxRpm'>, v: Values, m: Mode, phase: number): Motion {
   const rpm = d.rpm(v,m)
   const aux = d.auxRpm?.(v,m) ?? 0
   const ratio = rpm === 0 ? (aux === 0 ? 0 : 1) : aux/rpm

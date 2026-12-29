@@ -3,7 +3,8 @@ import { Scene } from './Scene'
 import { adjust, speeds } from './model'
 
 function Diagram({values:v}:{values:Values}){
-  const turn=Math.sign(v.split)
+  const turn=v.turn-1
+  const special=Math.abs(v.split)>=Math.abs(2*v.rpm)&&v.split!==0
   const bend=turn*Math.min(69,18+126/v.radius)
   return <div className="route"><svg viewBox="0 0 110 66" width="108" fill="none">
     {[-1,1].map(s=><g key={s}>
@@ -13,11 +14,14 @@ function Diagram({values:v}:{values:Values}){
       <path d={`M${55+s*14} 62 q0 -34 ${-bend*.56} ${-49-5*s*turn}`} stroke={s<0?'#49d0ff':'#ff9f47'} strokeWidth="2" strokeDasharray="4 3"/>
       <rect x={51+s*14} y={44} width="8" height="16" rx="2" fill="#1a2029" stroke={s<0?'#49d0ff':'#ff9f47'}/>
     </g>)}<path d="M46 52h18" stroke="#a1aec0" strokeWidth="3"/>
-  </svg><span>{turn===0?'Düz yol':(turn===1?'Sol':'Sağ')+' · '+v.radius.toLocaleString('tr-TR')+' m'}</span></div>
+  </svg><span>{special?'Tezgâh deneyi':turn===0?'Düz yol':(turn===1?'Sol':'Sağ')+' · '+v.radius.toLocaleString('tr-TR')+' m'}</span></div>
 }
 export const differential:MechanismDefinition={
   id:'differential', name:'Diferansiyel', subtitle:'Arka tekerlekler virajda neden farklı hızlarda döner?',
   camera:[7,7.7,13.2], floor:-1.71, Scene, Diagram,
+  initialPreset:'Hafif viraj',
+  caption:(v,m)=>m==='technic'?'Tekerlekler → Pinyon  ·  28 / 20':'Pinyon → Tekerlekler  ·  3,667 (2017) · '+(v.lsd?'Sınırlı kayma örneği':'Açık diferansiyel ilkesi'),
+  modeChange:(v,m)=>adjust(v,'mode',m),
   defaults:{rpm:100,split:40,turn:2,radius:4.2,shell:9,highlight:0,lsd:0},
   controls:[
     {key:'rpm',label:'Giriş devri',min:-200,max:200,unit:'RPM'},
@@ -30,13 +34,15 @@ export const differential:MechanismDefinition={
   ],
   presets:[
     {name:'Düz yol',values:{rpm:100,split:0,turn:1}},
-    {name:'Hafif viraj',values:{rpm:100,split:40,turn:2,radius:4.2}},
-    {name:'Keskin viraj',values:{rpm:100,split:110,turn:2,radius:1.5}},
+    {name:'Hafif viraj',values:{rpm:100,split:40,turn:2,radius:4.2},mode:'technic'},
+    {name:'Hafif viraj',values:{rpm:110,split:12,turn:2,radius:4.2},mode:'real'},
+    {name:'Keskin viraj',values:{rpm:100,split:110,turn:2,radius:1.5},mode:'technic'},
+    {name:'Keskin viraj',values:{rpm:110,split:33,turn:2,radius:1.5},mode:'real'},
     {name:'Tek teker sabit',values:{rpm:100,split:200,turn:2},mode:'technic'},
     {name:'Tek teker sabit',values:{rpm:110,split:60,turn:2},mode:'real'},
     {name:'Taşıyıcı sabit',values:{rpm:0,split:150,turn:2}},
   ],
-  slowdown:10, phaseName:'Taşıyıcı açısı', adjust,
+  slowdown:15, phaseName:'Taşıyıcı açısı', adjust,
   rpm:(v,m)=>speeds(v,m).carrier,auxRpm:v=>v.split/2,
   readings:(v,m)=>{
     const s=speeds(v,m)
@@ -55,6 +61,6 @@ export const differential:MechanismDefinition={
     frame:{name:'Taşıyıcı çerçeve',category:'Destek',purpose:'Aksların hizasını korur. Göbeklere giden mafsallar Aktarma bölümünde gösterilir.',links:'Aks yatakları ve şasi',movement:'Sabit'},
     lsd:{name:'Sınırlı kayma örneği',category:'Öğretici yaklaşım',purpose:'İki çıkış arasındaki hız farkına direnç üzerinden tork aktarımını açıklar. Sayısal kilit modeli yoktur.',links:'Kafes ve yan dişli',movement:'Bağıl kayma',mode:'real'}
   },
-  learn:{what:'Açık diferansiyel iki tekeri aynı taşıyıcıya bağlarken farklı devirlere izin verir.',why:'Virajda dış teker daha büyük bir yay çizer. İki tekeri tek mile sabitlemek lastiklerden birini sürüklerdi.',how:'Düz gidişte uydu kafesle taşınır. Bir yanı yavaşlatınca kendi pimi üzerinde dönerek diğer yanı hızlandırır.',physics:'ωc = (ωL + ωR) / 2. Fark 2δ = ωR − ωL. İdeal açık sistemde iki yana iletilen tork eşittir. Güç P = Tω olduğundan güçler değişebilir. Viraj hesabında iz genişliği temsili 1,66 m.',difference:'Technic’te girdi tekerlerin ortalamasıdır. Ayna 28, pinyon 20 diştir. Gerçek modda girdi pinyon, ωc = ωp / 3,667 (Ford 2017). Açık sistemin kinematiği temel alınır. GT sınırlı kaymalıdır. Sürtünme, hız farkına direnerek daha çok tutunan tarafa tork aktarılmasına yardım eder.',experiment:'Tek teker sabit deneyinde diğer tekerin taşıyıcının iki katına çıkışını izle. Taşıyıcı sabitken akslar birbirine ters döner. Bu iki deney normal bir yol virajını temsil etmez.'},
+  learn:{what:'Açık diferansiyel iki tekeri aynı taşıyıcıya bağlarken farklı devirlere izin verir.',why:'Virajda dış teker daha büyük bir yay çizer. İki tekeri tek mile sabitlemek lastiklerden birini sürüklerdi.',how:'Düz gidişte uydu kafesle taşınır. Bir yanı yavaşlatınca kendi pimi üzerinde dönerek diğer yanı hızlandırır.',physics:'ωc = (ωL + ωR) / 2. Fark 2δ = ωR − ωL. İdeal açık sistemde iki yana iletilen tork eşittir. Güç P = Tω olduğundan güçler değişebilir. Viraj hesabında iz genişliği temsili 1,66 m.',difference:'Technic’te girdi tekerlerin ortalamasıdır. Ayna 28, pinyon 20 diştir. Gerçek modda girdi pinyon, ωc = ωp / 3,667 (Ford 2017). Temsili 44/12 diş çifti bu yuvarlanmış oranı verir, diş adetleri GT ölçümü değildir. Açık sistemin kinematiği temel alınır. GT sınırlı kaymalıdır. Sürtünme, hız farkına direnerek daha çok tutunan tarafa tork aktarılmasına yardım eder.',experiment:'Tek teker sabit deneyinde diğer tekerin taşıyıcının iki katına çıkışını izle. Taşıyıcı sabitken akslar birbirine ters döner. Bu iki deney normal bir yol virajını temsil etmez.'},
   build:{stage:'Arka aks ve diferansiyel',pages:'s. 16–19 · adım 1–11',steps:['Dikdörtgen çerçeveyi ve yan yatakları hazırla.','7. adımda önce küçük uyduyu pimine yerleştir. İki yan dişliyi karşılıklı oturt.','Dıştan mil yuvalarını ve ardından göbekleri bağla.'],caution:'Aynanın yönünü 7. adımın kesitiyle karşılaştır. Yan dişli yerinden oynarsa mili zorlama.',check:'Çerçeveyi destekle. Kafesi hafifçe tutarken bir göbeği yavaşça çevir. Karşı göbek ters yönde dönmeli.'}
 }

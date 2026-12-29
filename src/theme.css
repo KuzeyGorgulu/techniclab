@@ -124,8 +124,8 @@ dialog::backdrop{background:#04080dc9}.close{float:right}
   nav{padding:12px 14px}.mechanisms{grid-template-columns:repeat(3,1fr);gap:3px}
   .mechanisms button{height:34px;padding:0 6px;gap:6px}.mechanisms button svg+svg{display:none}
   nav h2{margin:0 3px 6px}
-  .content{overflow:visible}
-  .heading{left:16px;top:18px}h1{font-size:22px}.title{gap:9px}.heading p{font-size:12px}
+  .content{overflow:visible}.content button,.content input{scroll-margin-top:64dvh}
+  .heading{left:16px;top:18px}h1{font-size:22px}.title{gap:9px;flex-wrap:wrap;padding-right:50px}.heading p{font-size:12px}
   .tools{top:15px;right:12px}.tools button{width:32px;height:32px}
   .tip{display:none}.stats{bottom:79px;left:16px;padding:10px 0}.route{bottom:15px}
   .axes{bottom:90px;left:12px;width:56px}
@@ -134,12 +134,12 @@ dialog::backdrop{background:#04080dc9}.close{float:right}
 @media(max-width:690px){
   .brand{font-size:18px;gap:6px}.brand img{width:27px}.crumb{font-size:12px;padding-left:10px}
   .source{margin-left:auto}.modes{order:5;width:100%}.modes button{flex:auto;height:28px;font-size:12px}
-  .workspace{height:60dvh;min-height:440px;max-height:600px}
+  .workspace{position:sticky;top:0;z-index:9;height:60dvh;min-height:440px;max-height:600px}
   .mechanisms{display:flex;overflow-x:auto;scrollbar-width:thin;padding-bottom:4px;scrollbar-color:#384757 transparent}
   .mechanisms button{flex:none;width:auto;padding-inline:9px;gap:7px;font-size:12px}
   .mechanisms svg{width:17px}
   .title span{font-size:9px;padding:3px 5px}.heading p{max-width:calc(100vw - 68px);font-size:11px}
-  .formula{font-size:10px;margin-top:4px}
+  .formula{max-width:calc(100vw - 70px);font-size:10px;margin-top:4px}
   h1{font-size:20px}.tools{gap:4px}.tools button{width:30px;height:30px}.tools svg{width:16px}
   .stats{bottom:102px;padding-block:8px;left:12px;max-width:calc(100% - 24px);width:calc(100% - 24px);justify-content:space-evenly}
   .stats div{flex:auto;text-align:center;padding:0 3px}

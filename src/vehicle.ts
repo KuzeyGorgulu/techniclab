@@ -1,9 +1,18 @@
 import type { VehicleProfile } from './core/types'
 import { differential } from './mechanisms/differential'
 
+import { engine } from './mechanisms/engine'
+import { steering } from './mechanisms/steering'
+
+import { wing } from './mechanisms/wing'
+
+import { drivetrain } from './mechanisms/drivetrain'
+import { suspension } from './mechanisms/suspension'
+import { chassis } from './mechanisms/chassis'
+
 export const ford:VehicleProfile={
   name:'Ford GT — 42154',
-  mechanisms:[differential],
+  mechanisms:[differential,engine,steering,suspension,drivetrain,wing,chassis],
   sources:[
     ['LEGO · Yapım kılavuzu 42154','https://www.lego.com/en-us/service/building-instructions/42154'],
     ['LEGO · Set özellikleri','https://www.lego.com/en-gb/product/2022-ford-gt-42154'],

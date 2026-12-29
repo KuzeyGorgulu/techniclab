@@ -11,11 +11,12 @@ export function Scene({mode,motion,values:v,explode:e}:SceneProps){
   const wheels=useRef<Group[]>([]), sides=useRef<Group[]>([])
   const real=mode==='real', i=ratio(mode), gold=real?'#e3ae76':'#ffcc79',blue=real?C.dark:C.blue
   const highlight=!!v.highlight
-  const radius=1.46, pinRadius=radius*20/28
+  const radius=1.46, pinRadius=radius/i, offset=pinRadius-radius*20/28
+  const pinTeeth=real?12:20
   useFrame(()=>{
     const {phase:c,aux:delta}=motion.current
     carrier.current.rotation.x=c
-    pinion.current.rotation.z=c*i+Math.PI/20
+    pinion.current.rotation.z=c*i+Math.PI/pinTeeth
     spider.current.rotation.y=-delta+Math.PI/12
     for(const [j,s] of [-1,1].entries()){
       wheels.current[j].rotation.x=c+s*delta
@@ -61,7 +62,7 @@ export function Scene({mode,motion,values:v,explode:e}:SceneProps){
       </Part>
       <Part id="ring" active={highlight}>
         <group position-x={-.85*e} rotation-y={-half}>
-          <Bevel teeth={28} r={radius} z={pinRadius} inside={.786} color={real?'#acbed2':'#93a7bc'}/>
+          <group position-z={-offset}><Bevel teeth={real?44:28} r={radius} z={pinRadius} inside={.786} color={real?'#acbed2':'#93a7bc'}/></group>
           <Ring axis="z" r={1.172} inner={.741} length={.175} at={[0,0,1.058]} color="#536175"/>
           {Array.from({length:12},(_,j)=><group key={j} rotation-z={j*Math.PI/6}>
             <Pin axis="z" at={[0,.933,1.068]} length={.185} r={.06} color={j?C.dark:C.orange}/>
@@ -83,11 +84,11 @@ export function Scene({mode,motion,values:v,explode:e}:SceneProps){
       </group>
     </group>
     <Part id="pinion" active={highlight}>
-      <group ref={pinion} position-z={e*.98}>
-        <Bevel teeth={20} r={pinRadius} z={radius} inside={.786} color={gold}/>
-        <Ring axis="z" at={[0,0,1.47]} r={.785} inner={.17} length={.19} color={gold}/>
-        <Cylinder axis="z" at={[0,0,1.638]} r={.362} length={.175} color={gold}/>
-        {Array.from({length:6},(_,k)=><group key={k} rotation-z={k*Math.PI/3}>
+      <group ref={pinion} position-x={offset} position-z={e*.98}>
+        <Bevel teeth={pinTeeth} r={pinRadius} z={radius} inside={.786} color={gold}/>
+        <Ring axis="z" at={[0,0,1.47]} r={real?.295:.785} inner={.17} length={.19} color={gold}/>
+        <Cylinder axis="z" at={[0,0,1.638]} r={real?.253:.362} length={.175} color={gold}/>
+        {!real&&Array.from({length:6},(_,k)=><group key={k} rotation-z={k*Math.PI/3}>
           <Cylinder axis="z" at={[0,.54,1.569]} r={.115} length={.022} color="#785436"/>
         </group>)}
         <Axle axis="z" at={[0,0,2.24]} r={.161} length={1.36} color={real?C.steel:C.red}/>
@@ -103,7 +104,7 @@ export function Scene({mode,motion,values:v,explode:e}:SceneProps){
     <Label at={[4.42+e*1.44,1.58,0]} text="Sağ tekerlek" dx={-22} dy={-40} id="right"/>
     <Label at={[-1.08-.85*e,1.345,0]} text="Ayna dişlisi" dx={9} dy={-107} id="ring"/>
     <Label at={[.76+e*.58,.61,0]} text="Taşıyıcı" dx={30} dy={-81} id="carrier"/>
-    <Label at={[.12,-.476,1.58+e*.98]} text="Pinyon" dx={54} dy={70} id="pinion" color={C.orange}/>
+    <Label at={[offset+.12,real?-.21:-.476,1.58+e*.98]} text="Pinyon" dx={54} dy={70} id="pinion" color={C.orange}/>
     <Label at={[-2.1-e*.92,-.14,.02]} text="Yarım aks" dx={-47} dy={93} id="axle"/>
   </group>
 }

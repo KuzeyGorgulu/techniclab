@@ -46,7 +46,9 @@ export function Label({at, text, dx=40, dy=-65, color=C.cyan, id}:{at:Vec;text:s
   useFrame(({camera,size})=>{
     if(!labels)return
     anchor.current.getWorldPosition(point).project(camera)
-    el.style.display=Math.abs(point.z)>1||Math.abs(point.x)>.99?'none':''
+    let visible=true
+    anchor.current.traverseAncestors(parent=>{if(!parent.visible)visible=false})
+    el.style.display=!visible||Math.abs(point.z)>1||Math.abs(point.x)>.99?'none':''
     el.style.transform='translate('+((point.x+1)*size.width/2)+'px,'+((1-point.y)*size.height/2)+'px)'
   })
   return <group ref={anchor} position={at}/>
@@ -64,6 +66,7 @@ const axisRotation = {x:[0,0,-Math.PI/2],y:[0,0,0],z:[Math.PI/2,0,0]} satisfies 
 export function Box({size,at,rot,round=.035,...finish}:Body & {size:Vec;round?:number}){
   const [x,y,z]=size
   const geometry=useMemo(()=>new RoundedBoxGeometry(x,y,z,1,round),[x,y,z,round])
+  useLayoutEffect(()=>()=>geometry.dispose(),[geometry])
   return <mesh position={at} rotation={rot} geometry={geometry} castShadow={finish.opacity===undefined} receiveShadow><Mat {...finish}/></mesh>
 }
 type Cylinder=Body & {r:number;length:number;axis?:'x'|'y'|'z'}
@@ -170,6 +173,7 @@ function Tread(){
     }
     return mergeGeometries(tiles)
   },[])
+  useLayoutEffect(()=>()=>geo.dispose(),[geo])
   return <mesh geometry={geo} castShadow receiveShadow><Mat color="#30343c" metal={.04}/></mesh>
 }
 export function Wheel({r=1,width=r*.78,at,rot,color}:Body&{r?:number;width?:number}){
