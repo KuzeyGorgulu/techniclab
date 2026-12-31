@@ -1,3 +1,4 @@
+import { suspensionCopy } from '../../i18n/suspensionCopy'
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Group } from 'three'
@@ -218,18 +219,18 @@ function Corner({ i, mode, values: v, motion, explode: e }: SceneProps & { i: nu
         <Label
           at={real ? [-0.61, 1.285, 0.49] : [1.2, 0.67, 0.49]}
           id="spring"
-          text={real ? 'İç yay' : 'Ön yay'}
+          text={real ? suspensionCopy.inboardSpring : suspensionCopy.frontSpring}
           dx={-33}
           dy={-88}
           color={C.orange}
         />
       )}
-      {i === 1 && <Label at={[1.38, 0.35, 0]} id="arms" text="Salıncak" dx={12} dy={-91} />}
+      {i === 1 && <Label at={[1.38, 0.35, 0]} id="arms" text={suspensionCopy.controlArm} dx={12} dy={-91} />}
       {i === 2 && (
         <Label
           at={real ? [0, 0.79, 0.49] : [0.5, 0.96, 0.49]}
           id={real ? 'rocker' : 'spring'}
-          text={real ? 'Külbütör' : 'Arka yay'}
+          text={real ? suspensionCopy.rocker : suspensionCopy.rearSpring}
           dx={-33}
           dy={-52}
         />
@@ -238,7 +239,7 @@ function Corner({ i, mode, values: v, motion, explode: e }: SceneProps & { i: nu
         <Label
           at={real ? [0, 0.79, -1.21] : [2.49, 1.04, 0]}
           id={real ? 'torsion' : 'wheel'}
-          text={real ? 'Burulma çubuğu' : 'Arka teker'}
+          text={real ? suspensionCopy.torsionBar : suspensionCopy.rearWheel}
           dx={31}
           dy={-58}
         />

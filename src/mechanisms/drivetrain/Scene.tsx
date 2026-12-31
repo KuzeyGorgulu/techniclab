@@ -1,3 +1,4 @@
+import { drivetrainCopy } from '../../i18n/drivetrainCopy'
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import type { Group } from 'three'
@@ -83,7 +84,9 @@ function HalfShaft({ side: s, mode, values: v, motion, explode: e }: SceneProps 
             <Ball r={0.092} color="#ff7929" metal={0} />
           </group>
         )}
-        {s === 1 && <Label at={[length / 2, 0.12, 0]} id="cv" text="CV mili" dx={49} dy={-87} />}
+        {s === 1 && (
+          <Label at={[length / 2, 0.12, 0]} id="cv" text={drivetrainCopy.cvShaft} dx={49} dy={-87} />
+        )}
       </group>
       {!cvOnly && (
         <Part id="arms">
@@ -136,7 +139,7 @@ function HalfShaft({ side: s, mode, values: v, motion, explode: e }: SceneProps 
             </Part>
           )}
         </group>
-        {s === -1 && <Label at={[0, 0.29, 0]} id="hub" text="Arka göbek" dx={-23} dy={-42} />}
+        {s === -1 && <Label at={[0, 0.29, 0]} id="hub" text={drivetrainCopy.rearHub} dx={-23} dy={-42} />}
       </group>
     </group>
   )
@@ -256,19 +259,37 @@ function FinalDrive({ mode, explode: e, motion, values: v }: SceneProps) {
           <Ball r={0.101} color={C.orange} metal={0} />
         </group>
       )}
-      <Label at={[-0.68, real ? 0.74 : 1.01, 0]} id="differential" text="Diferansiyel" dx={18} dy={-89} />
+      <Label
+        at={[-0.68, real ? 0.74 : 1.01, 0]}
+        id="differential"
+        text={drivetrainCopy.differential}
+        dx={18}
+        dy={-89}
+      />
       <Label
         at={[0, 1.16 + e * 0.45, 3.28 + e * 1.08]}
         id="crank"
-        text="Krank"
+        text={drivetrainCopy.crankshaft}
         color={C.orange}
         dx={-58}
         dy={78}
       />
       {real ? (
-        <Label at={[0.6, 0.68, 1.83 + e * 0.86]} id="transmission" text="3. vites · 1,626" dx={53} dy={79} />
+        <Label
+          at={[0.6, 0.68, 1.83 + e * 0.86]}
+          id="transmission"
+          text={drivetrainCopy.label3rdGear1626}
+          dx={53}
+          dy={79}
+        />
       ) : (
-        <Label at={[0.51, -0.3, 1.29 + e * 0.68]} id="pinion" text="20 diş" dx={63} dy={48} />
+        <Label
+          at={[0.51, -0.3, 1.29 + e * 0.68]}
+          id="pinion"
+          text={drivetrainCopy.label20Teeth}
+          dx={63}
+          dy={48}
+        />
       )}
     </>
   )

@@ -1,3 +1,5 @@
+import { usePreferences } from '../preferences'
+import type { Message } from '../i18n/messages'
 import { createContext, useContext, useMemo, useRef, useLayoutEffect, type ReactNode } from 'react'
 import { useFrame } from '@react-three/fiber'
 import type { Group, Object3D } from 'three'
@@ -72,16 +74,19 @@ export function Label({
   id,
 }: {
   at: Vec
-  text: string
+  text: string | Message
   dx?: number
   dy?: number
   color?: string
   id?: string
 }) {
+  const { language } = usePreferences()
+  const caption = typeof text === 'string' ? text : text[language]
   const { labels, select, selected } = useContext(Viewer)
   const anchor = useRef<Group>(null!)
   const point = useMemo(() => new Vector3(), [])
   const el = useMemo(() => document.createElement('div'), [])
+  const bounds = useRef({ left: 0, right: 0, scale: 1 })
   const click = useRef(() => {})
   click.current = () => {
     if (id) select(id)
@@ -89,7 +94,7 @@ export function Label({
   useLayoutEffect(() => {
     if (!labels) return
     const layer = document.querySelector('.stage')!
-    const tint = id === selected ? C.orange : color
+    const tint = id === selected || color === C.orange ? 'var(--force)' : 'var(--signal)'
     el.className = 'marker'
     el.innerHTML =
       '<div class="callout"><svg width="1" height="1" overflow="visible"><path d="M0 0 L' +
@@ -101,7 +106,7 @@ export function Label({
       '" stroke="currentColor" fill="none" opacity=".84"/><circle r="6" fill="currentColor" opacity=".22"/><circle r="3" fill="currentColor" stroke="#f3fbff" stroke-width=".75"/></svg><button></button></div>'
     el.style.color = tint
     const button = el.querySelector('button')!
-    button.textContent = text
+    button.textContent = caption
     button.style.cssText =
       'left:' +
       dx +
@@ -114,8 +119,24 @@ export function Label({
     button.tabIndex = id ? 0 : -1
     button.onclick = () => click.current()
     layer.appendChild(el)
-    return () => el.remove()
-  }, [labels, dx, dy, el, text, color, id, selected])
+    // Measure on resize, so animated frames can keep translated labels in bounds
+    // without reading layout after each change in camera or mechanism position.
+    const measure = () => {
+      const width = button.getBoundingClientRect().width
+      if (!width || !button.offsetWidth) return
+      const scale = width / button.offsetWidth
+      const left = dx * scale - (dx < 0 ? width : 0)
+      bounds.current = { left, right: left + width, scale }
+    }
+    const observer = new ResizeObserver(measure)
+    observer.observe(button)
+    observer.observe(layer)
+    measure()
+    return () => {
+      observer.disconnect()
+      el.remove()
+    }
+  }, [labels, dx, dy, el, caption, color, id, selected])
   useFrame(({ camera, size }) => {
     if (!labels) return
     anchor.current.getWorldPosition(point).project(camera)
@@ -124,8 +145,12 @@ export function Label({
       if (!parent.visible) visible = false
     })
     el.style.display = !visible || Math.abs(point.z) > 1 || Math.abs(point.x) > 0.99 ? 'none' : ''
-    el.style.transform =
-      'translate(' + ((point.x + 1) * size.width) / 2 + 'px,' + ((1 - point.y) * size.height) / 2 + 'px)'
+    const x = ((point.x + 1) * size.width) / 2
+    const y = ((1 - point.y) * size.height) / 2
+    const { left, right, scale } = bounds.current
+    const shift = Math.max(4 - x - left, Math.min(0, size.width - 4 - x - right))
+    el.style.setProperty('--label-shift', shift / scale + 'px')
+    el.style.transform = 'translate(' + x + 'px,' + y + 'px)'
   })
   return <group ref={anchor} position={at} />
 }

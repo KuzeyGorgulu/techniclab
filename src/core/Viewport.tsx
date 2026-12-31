@@ -1,3 +1,4 @@
+import { usePreferences } from '../preferences'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Grid } from '@react-three/drei/core/Grid.js'
 import { OrbitControls } from '@react-three/drei/core/OrbitControls.js'
@@ -14,6 +15,8 @@ type View = SceneProps & {
   grid: boolean
   labels: boolean
   select: (id: string) => void
+  gridCell: string
+  gridSection: string
   home: number
 }
 type Report = { geometries: number; textures: number; frame: number; id: string; phase: number }
@@ -22,7 +25,7 @@ declare global {
     labInfo?: Report
   }
 }
-function Stage({ d, playing, speed, grid, labels, select, home, ...props }: View) {
+function Stage({ d, playing, speed, grid, labels, select, home, gridCell, gridSection, ...props }: View) {
   const { camera, size, invalidate } = useThree()
   // Update the pose, its projected labels and renderer statistics after changes.
   useLayoutEffect(() => {
@@ -42,7 +45,7 @@ function Stage({ d, playing, speed, grid, labels, select, home, ...props }: View
     camera.position.set(...d.camera)
     camera.lookAt(0, 0, 0)
     document.body.style.cursor = ''
-  }, [d, home, camera])
+  }, [d.id, home, camera])
   const rpm = d.rpm(values, mode),
     aux = d.auxRpm?.(values, mode) ?? 0
   const axis = useRef([new Vector3(), new Vector3(), new Vector3()])
@@ -110,10 +113,10 @@ function Stage({ d, playing, speed, grid, labels, select, home, ...props }: View
           args={[60, 60]}
           position={[0, d.floor, 0]}
           cellSize={0.55}
-          cellColor="#36414e"
+          cellColor={gridCell}
           cellThickness={0.64}
           sectionSize={2.75}
-          sectionColor="#415161"
+          sectionColor={gridSection}
           sectionThickness={0.88}
           fadeDistance={distance * 1.75}
           fadeStrength={1.9}
@@ -136,7 +139,10 @@ const supported = (() => {
     return false
   }
 })()
-export function Viewport(props: View) {
+export function Viewport(props: Omit<View, 'gridCell' | 'gridSection'>) {
+  const { ui, theme } = usePreferences()
+  const palette = getComputedStyle(document.documentElement)
+  const gridColor = (part: string) => palette.getPropertyValue('--grid-' + part + '-' + theme).trim()
   return supported ? (
     <Canvas
       frameloop="demand"
@@ -146,19 +152,16 @@ export function Viewport(props: View) {
       camera={{ position: props.d.camera, near: 0.035, far: 160 }}
       onPointerMissed={() => props.select('')}
     >
-      <Stage {...props} />
+      <Stage {...props} gridCell={gridColor('cell')} gridSection={gridColor('section')} />
     </Canvas>
   ) : (
-    <div className="fallback">
-      Bu tarayıcıda WebGL 2 açılamadı. 3B görünüm için donanım hızlandırmayı etkinleştirip sayfayı yenile.
-      Öğren ve Yapım bölümlerini kullanabilirsin.
-    </div>
+    <div className="fallback">{ui.fallback}</div>
   )
 }
 export function Axes() {
   return (
     <svg className="axes" viewBox="0 0 72 72">
-      {['#fd795e', '#55d7a1', '#62acff'].map((c, i) => (
+      {['var(--axis-x)', 'var(--ok)', 'var(--axis-z)'].map((c, i) => (
         <g key={c}>
           <line id={'axis-' + i} x1="36" y1="36" x2="36" y2="36" strokeWidth="1.8" stroke={c} />
           <text id={'letter-' + i} textAnchor="middle" dy=".34em" fill={c}>
@@ -166,7 +169,7 @@ export function Axes() {
           </text>
         </g>
       ))}
-      <circle cx="36" cy="36" r="3" fill="#c0c9d7" />
+      <circle cx="36" cy="36" r="3" fill="var(--muted)" />
     </svg>
   )
 }

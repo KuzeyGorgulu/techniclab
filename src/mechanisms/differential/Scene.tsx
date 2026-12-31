@@ -1,3 +1,4 @@
+import { differentialCopy } from '../../i18n/differentialCopy'
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Group } from 'three'
@@ -208,19 +209,37 @@ export function Scene({ mode, motion, values: v, explode: e }: SceneProps) {
           </group>
         </Part>
       )}
-      <Label at={[-4.4 - e * 1.44, 1.51, 0]} text="Sol tekerlek" dx={30} dy={-32} id="left" />
-      <Label at={[4.42 + e * 1.44, 1.58, 0]} text="Sağ tekerlek" dx={-22} dy={-40} id="right" />
-      <Label at={[-1.08 - 0.85 * e, 1.345, 0]} text="Ayna dişlisi" dx={9} dy={-107} id="ring" />
-      <Label at={[0.76 + e * 0.58, 0.61, 0]} text="Taşıyıcı" dx={30} dy={-81} id="carrier" />
+      <Label
+        at={[-4.4 - e * 1.44, 1.51, 0]}
+        text={differentialCopy.leftWheelLabel}
+        dx={30}
+        dy={-32}
+        id="left"
+      />
+      <Label
+        at={[4.42 + e * 1.44, 1.58, 0]}
+        text={differentialCopy.rightWheelLabel}
+        dx={-22}
+        dy={-40}
+        id="right"
+      />
+      <Label at={[-1.08 - 0.85 * e, 1.345, 0]} text={differentialCopy.ringGear} dx={9} dy={-107} id="ring" />
+      <Label at={[0.76 + e * 0.58, 0.61, 0]} text={differentialCopy.carrier} dx={30} dy={-81} id="carrier" />
       <Label
         at={[offset + 0.12, real ? -0.21 : -0.476, 1.58 + e * 0.98]}
-        text="Pinyon"
+        text={differentialCopy.pinion}
         dx={54}
         dy={70}
         id="pinion"
         color={C.orange}
       />
-      <Label at={[-2.1 - e * 0.92, -0.14, 0.02]} text="Yarım aks" dx={-47} dy={93} id="axle" />
+      <Label
+        at={[-2.1 - e * 0.92, -0.14, 0.02]}
+        text={differentialCopy.halfShaft}
+        dx={-47}
+        dy={93}
+        id="axle"
+      />
     </group>
   )
 }

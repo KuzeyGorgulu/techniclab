@@ -1,4 +1,14 @@
-# TechnicLab V0.1
+# TechnicLab progress
+
+## v0.2 UI and product foundation
+
+- The model library opens the Ford GT workspace and marks custom models as coming soon. Model entries live in `src/models.ts`. The 3D workspace loads on demand, and existing mechanism URLs still open their experiments. The set preview is stored locally. [LEGO set 42154](https://www.lego.com/en-us/product/2022-ford-gt-42154)
+- English and dark mode are the defaults. The top bar provides persistent EN/TR and theme controls alongside the supplied Qzeybei wordmark. Bilingual catalogs in `src/i18n` cover controls, readouts, 3D callouts, part descriptions, lessons, build steps and sources.
+- Browser checks covered preference persistence across a Chromium restart, navigation, fullscreen, keyboard playback and layouts from 320 to 1440 px. Both languages and themes retain the active experiment when switched.
+- TypeScript and the Vite production build passed, along with all 23 unit tests and 10 Chromium end-to-end tests. The 98-view visual matrix covered all seven mechanisms in both simulation modes and reported zero layout violations. Renderer memory held at 349 geometries and three textures through five cycles after warm-up.
+- Custom model creation and import remain deferred. Vite still flags the size of the on-demand 3D workspace chunk. Release and deployment are pending.
+
+## v0.1 history
 
 ## 1 · Başlangıç
 - Klasörde yalnızca references/6456541.pdf vardı. Yerel Git deposu başlatıldı.
