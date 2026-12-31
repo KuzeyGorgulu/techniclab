@@ -5,6 +5,7 @@ const ids = ['differential', 'engine', 'steering', 'suspension', 'drivetrain', '
 const dest = 'evidence'
 const issues: string[] = []
 test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('techniclab.language', 'tr'))
   mkdirSync(dest, { recursive: true })
   issues.length = 0
   page.on('console', (msg) => {
@@ -63,7 +64,7 @@ test('controls, part selection, URL limits and both modes', async ({ page }) => 
   await expect(page.getByTestId('readings')).toContainText('120')
   const phase = page.locator('.phase input')
   await expect(phase).toHaveValue('0')
-  await page.getByLabel('Kaynaklar').click()
+  await page.getByRole('button', { name: 'Kaynaklar', exact: true }).click()
   await expect(page.getByRole('dialog')).toBeVisible()
   await page.keyboard.press('Escape')
   for (const id of ids) {
@@ -140,7 +141,7 @@ test('no WebGL fallback', async ({ page }) => {
       },
     })
   })
-  await page.goto('/')
+  await page.goto('/?model=ford-gt')
   await expect(page.locator('.fallback')).toContainText('WebGL 2')
   await page.getByRole('tab', { name: 'Öğren' }).click()
   await expect(page.locator('article')).toBeVisible()
@@ -193,7 +194,7 @@ test('phone controls stay usable while the panel scrolls', async ({ page }) => {
   await checkLayout(page)
 })
 test('renderer memory stabilizes after warm-up and five full cycles', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/?model=ford-gt')
   await ready(page, 'differential')
   await page.getByLabel('Parça etiketleri').click()
   const samples = []
@@ -215,7 +216,7 @@ test('renderer memory stabilizes after warm-up and five full cycles', async ({ p
 test('visual matrix', async ({ page }) => {
   test.setTimeout(600_000)
   const notes: Record<string, unknown> = {}
-  await page.goto('/')
+  await page.goto('/?model=ford-gt')
   await ready(page, 'differential')
   for (const id of ids) {
     await choose(page, id)

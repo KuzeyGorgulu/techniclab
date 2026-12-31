@@ -1,3 +1,5 @@
+import type { Message } from '../../i18n/messages'
+import { wingCopy } from '../../i18n/wingCopy'
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import { CatmullRomCurve3, Group, Shape, Vector3 } from 'three'
@@ -44,7 +46,7 @@ function Blade({ real }: { real: boolean }) {
           {!real && <Pin at={[-0.46, 0.01, s * 0.065]} r={0.074} length={0.04} color={C.black} />}
         </group>
       ))}
-      <Label id="blade" at={[0, 0.115, -1.12]} text="Arka kanat" dx={-30} dy={-53} />
+      <Label id="blade" at={[0, 0.115, -1.12]} text={wingCopy.rearWing} dx={-30} dy={-53} />
     </Part>
   )
 }
@@ -113,13 +115,13 @@ function Linkage({ values: v, motion, explode: e }: SceneProps) {
           <Cylinder axis="x" at={[1.77, 0, 0]} r={0.195} length={0.92} color={C.red} />
           <Cylinder axis="x" at={[1.34, 0, 0]} r={0.216} length={0.105} color="#ae1924" />
           <Pin at={[crank, 0, 0.15]} length={0.63} r={0.087} color={C.yellow} />
-          <Label at={[2.01, 0, 0]} text="Kırmızı kol" id="lever" dx={31} dy={-58} color={C.orange} />
+          <Label at={[2.01, 0, 0]} text={wingCopy.redLever} id="lever" dx={31} dy={-58} color={C.orange} />
         </group>
       </Part>
       <Part id="rod">
         <group ref={rod}>
           <Beam holes={13} pitch={span / 12} width={0.31} depth={0.23} at={[span / 2, 0, 0]} color={C.gold} />
-          <Label at={[span * 0.44, 0, 0.12]} text="Bağlantı kolu" id="rod" dx={-29} dy={-74} />
+          <Label at={[span * 0.44, 0, 0.12]} text={wingCopy.connectingLink} id="rod" dx={-29} dy={-74} />
         </group>
       </Part>
       <Part id="rocker">
@@ -145,7 +147,7 @@ function Linkage({ values: v, motion, explode: e }: SceneProps) {
               <Pin at={[arm, 0, 0]} length={0.69} r={0.088} color={C.blue} />
               <Pin r={0.086} length={0.39} color={C.black} />
               {!!j && s === 1 && (
-                <Label at={[arm / 2, 0, 0.16]} text="Kaldırma kolu" dx={40} dy={53} id="rocker" />
+                <Label at={[arm / 2, 0, 0.16]} text={wingCopy.liftArm} dx={40} dy={53} id="rocker" />
               )}
             </group>
           )),
@@ -165,7 +167,7 @@ function Linkage({ values: v, motion, explode: e }: SceneProps) {
   )
 }
 
-function Force({ color, text, down = false }: { color: string; text: string; down?: boolean }) {
+function Force({ color, text, down = false }: { color: string; text: Message; down?: boolean }) {
   return (
     <group rotation-z={down ? Math.PI : -Math.PI / 2}>
       <Cylinder at={[0, 0.51, 0]} r={0.048} length={1.02} color={color} />
@@ -283,7 +285,7 @@ function Actuators(props: SceneProps) {
               <Cylinder axis="z" r={0.093} length={0.61} color={C.orange} />
             </group>
           ))}
-          <Label at={[0.84, -0.47, 1.32]} text="Aktüatör" dx={-35} dy={60} id="actuator" />
+          <Label at={[0.84, -0.47, 1.32]} text={wingCopy.actuator} dx={-35} dy={60} id="actuator" />
         </Part>
         <group position={[0.84, e * 0.9, 0]} ref={wing}>
           <group position={[0.5, 0.19, 0]}>
@@ -292,10 +294,10 @@ function Actuators(props: SceneProps) {
         </group>
         <Part id="forces">
           <group ref={drag} position={[1.46, 0.22, 2.32]}>
-            <Force color={C.orange} text="Direnç" />
+            <Force color={C.orange} text={wingCopy.drag} />
           </group>
           <group ref={down} position={[1.46, 0.22, 2.32]}>
-            <Force color={C.cyan} text="Basma" down />
+            <Force color={C.cyan} text={wingCopy.downforce} down />
           </group>
         </Part>
       </group>

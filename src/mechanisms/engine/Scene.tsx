@@ -1,3 +1,4 @@
+import { engineCopy } from '../../i18n/engineCopy'
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import type { Group } from 'three'
@@ -63,7 +64,7 @@ function Assembly({ index, mode, motion, explode: e, values: v }: SceneProps & {
             <Label
               at={[0, 3.45, 0]}
               id="block"
-              text={real ? 'Silindir kesiti' : 'Şeffaf silindir'}
+              text={real ? engineCopy.cylinderCutaway : engineCopy.clearCylinder}
               dx={-46}
               dy={-66}
             />
@@ -111,7 +112,7 @@ function Assembly({ index, mode, motion, explode: e, values: v }: SceneProps & {
           <Ring axis="x" r={0.17} inner={0.1} length={0.216} at={[0, rodLength, 0]} color={C.steel} />
         </Part>
         {(v.isolate === index + 1 || (!v.isolate && index === 2)) && (
-          <Label id="rods" at={[0, 0.9, 0]} text="Biyel" dx={-67} dy={54} />
+          <Label id="rods" at={[0, 0.9, 0]} text={engineCopy.connectingRod} dx={-67} dy={54} />
         )}
       </group>
     </group>
@@ -230,12 +231,12 @@ export function Scene(props: SceneProps) {
         ))}
       <Label
         id="shaft"
-        text={real ? 'Çıkış mili' : 'Giriş mili'}
+        text={real ? engineCopy.outputShaft : engineCopy.inputShaft}
         at={[3.58 + e * 0.47, 0, 0]}
         dx={49}
         dy={31}
       />
-      <Label id="crank" text="Krank mili" at={[0.63, 0, 0]} dx={-38} dy={83} />
+      <Label id="crank" text={engineCopy.crankshaftLabel} at={[0.63, 0, 0]} dx={-38} dy={83} />
     </group>
   )
 }

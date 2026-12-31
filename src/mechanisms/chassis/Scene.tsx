@@ -1,3 +1,4 @@
+import { chassisCopy } from '../../i18n/chassisCopy'
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Group } from 'three'
@@ -84,7 +85,7 @@ function Center({ real, active, e, alpha }: ModuleProps) {
         <Label
           id="center"
           at={[0, 0.06, 1.19]}
-          text={real ? 'Monokok' : 'Merkez kirişler'}
+          text={real ? chassisCopy.monocoque : chassisCopy.centreBeams}
           dx={-32}
           dy={62}
         />
@@ -178,7 +179,14 @@ function Engine({ real, lift, e }: { real: boolean; lift: number; e: number }) {
           </group>
         ))}
         <Axle at={[0, 0.03, 0]} length={1.48} r={0.112} color={C.gold} />
-        <Label at={[0, 0.83, 0.42]} text="V6 motor" dx={-14} dy={-66} color={C.orange} id="engine" />
+        <Label
+          at={[0, 0.83, 0.42]}
+          text={chassisCopy.v6Engine}
+          dx={-14}
+          dy={-66}
+          color={C.orange}
+          id="engine"
+        />
       </Part>
     </group>
   )
@@ -219,7 +227,7 @@ function Subframe({ side, real, active, e, alpha }: ModuleProps & { side: number
         <Cylinder axis="z" length={2.44} r={0.085} at={[x, 0.46, 0]} color={C.steel} />
         <Label
           at={[x, 0.43, -0.86]}
-          text={rear ? 'Arka modül' : 'Ön modül'}
+          text={rear ? chassisCopy.rearModule : chassisCopy.frontModule}
           dx={rear ? 30 : -30}
           dy={-63}
           id={id}

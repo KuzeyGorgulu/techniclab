@@ -1,3 +1,4 @@
+import { steeringCopy } from '../../i18n/steeringCopy'
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Group, Shape } from 'three'
@@ -201,22 +202,22 @@ export function Scene({ mode, motion, values: v, explode: e }: SceneProps) {
       ))}
       <Label
         at={[0, 2.14 + e, shaftZ]}
-        text={real ? 'Direksiyon simidi' : 'Tavan dişlisi'}
+        text={real ? steeringCopy.steeringWheel : steeringCopy.roofGear}
         dx={56}
-        dy={-52}
+        dy={-83}
         id="input"
       />
-      <Label at={[-0.26, 0.12, shaftZ]} text="Pinyon" dx={-85} dy={-78} id="pinion" />
+      <Label at={[-0.26, 0.12, shaftZ]} text={steeringCopy.inputLinks} dx={-85} dy={-78} id="pinion" />
       <Label
         at={[0.13, 0.01, rackZ + 0.26 + 0.68 * e]}
-        text="Kremayer"
+        text={steeringCopy.rack}
         dx={25}
         dy={83}
         color={C.orange}
         id="rack"
       />
-      <Label at={[-2.24, 0.25 + 0.52 * e, rackZ]} text="Rot kolu" dx={-35} dy={74} id="tie" />
-      <Label at={[king + e * 0.65, 0.22, 0.07]} text="Porya" dx={-45} dy={-101} id="hub" />
+      <Label at={[-2.24, 0.25 + 0.52 * e, rackZ]} text={steeringCopy.tieRod} dx={-35} dy={74} id="tie" />
+      <Label at={[king + e * 0.65, 0.22, 0.07]} text={steeringCopy.hub} dx={-45} dy={-101} id="hub" />
     </group>
   )
 }
